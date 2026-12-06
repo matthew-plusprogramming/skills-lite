@@ -33,6 +33,18 @@ Lifecycle state is kept per session under `~/.local/state/agentloop`. The instal
 4. Waiting for approval pauses and keeps state, and the Stop yields.
 5. `agentloop exempt` ends the current loop for one-offs or mistaken nudges. That Stop is allowed, and the next independent Stop starts fresh.
 
+## Project retrospective
+
+An on-demand skill (`skills/project-retrospective`). Ask Claude or Codex to "use the project-retrospective skill" on a change, or run its read-only Git report yourself from inside a project:
+
+```sh
+python3 ~/.agents/skills/project-retrospective/report.py --base <feature-sha> --head <follow-up-sha>  # one change
+python3 ~/.agents/skills/project-retrospective/report.py --path src/checkout                          # one area now
+python3 ~/.agents/skills/project-retrospective/report.py                                              # whole repo now
+```
+
+A change report answers how hard a follow-up was and sets up one focused test with a deliberate break, to show whether a plausible mistake would be caught. Snapshots are for orientation only (file counts and non-blank lines per area); they give no score. Nothing is written to the project.
+
 ## Limits
 
 Run `agentloop` with no arguments for its commands. Headless runs (`claude -p`, `codex exec`) are never blocked, and `AGENTLOOP=off` disables the hook for one process. Stop hooks run only when a turn ends, so they catch a forgotten step but cannot prevent work done within a turn.
