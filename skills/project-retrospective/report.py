@@ -43,10 +43,12 @@ def classify(path):
     parts = path.split("/")
     name = parts[-1]
     stem, ext = posixpath.splitext(name)
+    if ext.lower() not in SOURCE_EXT:
+        return "other"  # docs, data and assets stay "other" even inside a test folder
     if any(p in TEST_DIRS for p in parts[:-1]) or ".test." in name or ".spec." in name \
             or stem.startswith("test_") or stem.endswith(("_test", "_spec", "Tests", "Test")):
         return "test"
-    return "source" if ext.lower() in SOURCE_EXT else "other"
+    return "source"
 
 
 def area(path, depth):
@@ -135,7 +137,9 @@ def table(rows, cols):
 
 def change_report(root, base, head, paths, depth):
     entries = changes(root, base, head, paths)
-    mb = git(root, "merge-base", base, head).decode().strip()
+    r = subprocess.run(["git", "-C", root, "merge-base", base, head], stdout=subprocess.PIPE,
+                       stderr=subprocess.DEVNULL)
+    mb = r.stdout.decode().strip() if r.returncode == 0 else "none"
     spec = ["--"] + [p for p in paths if p] if paths else []
     lines = ["# Change report", "",
              "- Base: `%s` (%s)" % (base, describe(root, base)),
@@ -145,7 +149,7 @@ def change_report(root, base, head, paths, depth):
     log = git(root, "log", "--format=%h %s", "-n", "16", base + ".." + head, *spec).decode().splitlines()
     lines += [("  - `%s` %s" % tuple((c + " ").split(" ", 1))).rstrip() for c in log[:15]] + (["  - ..."] if len(log) > 15 else [])
     if mb != base:
-        lines.append("- Note: base is not an ancestor of head (merge base `%s`); this is the direct "
+        lines.append("- Note: base is not an ancestor of head (merge base: `%s`); this is the direct "
                      "difference between the two commits." % mb[:12])
     lines += ["", "Counts are changed lines from `git diff -M` (renames detected), grouped by area "
               "(directory to depth %d). They describe this change, not the health of the codebase." % depth, ""]

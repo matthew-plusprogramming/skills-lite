@@ -110,6 +110,24 @@ class ReportTest(unittest.TestCase):
         self.assertIn("| source | 1 | 10 | 0 |", a)
         self.assertIn("| test | 0 | 0 | 0 |", a)
 
+    def test_classification_and_unrelated_history(self):
+        sys.dont_write_bytecode = True  # a .pyc in the skill folder would be installed
+        sys.path.insert(0, os.path.dirname(REPORT))
+        try:
+            import report
+        finally:
+            sys.path.pop(0)
+        self.assertEqual(report.classify("docs/specs/plan.md"), "other")
+        self.assertEqual(report.classify("tests/fixtures/data.json"), "other")
+        self.assertEqual(report.classify("src/__tests__/a.ts"), "test")
+        self.assertEqual(report.classify("crates/sim/tests/walk.rs"), "test")
+        self.assertEqual(report.classify("src/app/main.py"), "source")
+        other = sh(self.repo, "git", "commit-tree", "-m", "orphan",
+                   sh(self.repo, "git", "rev-parse", self.c1 + "^{tree}"))
+        r = self.run_report("--base", other, "--head", self.c2)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("merge base: `none`", r.stdout)
+
     def test_bad_input_exits_2(self):
         for args in (["--base", "no-such-ref"], ["--head", "--help"], ["--path", "../outside"],
                      ["--path", "missing"], ["--depth", "0"]):
