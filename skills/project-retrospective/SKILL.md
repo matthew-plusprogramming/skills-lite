@@ -9,7 +9,7 @@ Use this when the human asks how a past change went, or wants a quick picture of
 
 ## Get the evidence
 
-Run the bundled report from inside the project (any subdirectory works; paths are relative to where you run it):
+Run `report.py` from this skill's folder (installed at `~/.agents/skills/project-retrospective/`; if that path is missing, use the copy next to this file) from inside the project. Any subdirectory works; `--path` is relative to where you run it:
 
 ```sh
 python3 ~/.agents/skills/project-retrospective/report.py --base <feature> --head <follow-up>   # one change
