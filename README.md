@@ -45,6 +45,10 @@ python3 ~/.agents/skills/project-retrospective/report.py                        
 
 A change report answers how hard a follow-up was and sets up one focused test with a deliberate break, to show whether a plausible mistake would be caught. Snapshots are for orientation only (file counts and non-blank lines per area); they give no score. Nothing is written to the project.
 
+## Architecture review
+
+Ask Claude or Codex to “use architecture-review to trace how a customer cancels an order and decide whether the cancellation worker needs to run separately.” The read-only review maps ownership, recommends what to keep or simplify and names what would change the decision.
+
 ## Limits
 
 Run `agentloop` with no arguments for its commands. Headless runs (`claude -p`, `codex exec`) are never blocked, and `AGENTLOOP=off` disables the hook for one process. Stop hooks run only when a turn ends, so they catch a forgotten step but cannot prevent work done within a turn.
